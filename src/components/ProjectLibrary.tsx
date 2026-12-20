@@ -5,7 +5,8 @@ import {
   PenTool,
   Plus,
   Trash2,
-  Video
+  Video,
+  X
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -49,7 +50,6 @@ async function deleteProject(id: string) {
 
 type Texts = {
   title: string;
-  total: (count: number) => string;
   newProject: string;
   nameLabel: string;
   namePlaceholder: string;
@@ -64,7 +64,7 @@ type Texts = {
   empty: string;
   updated: string;
   statuses: Record<string, string>;
-  stats: { projects: string; images: string; videos: string; texts: string };
+  stats: { videos: string; images: string; texts: string; total: string };
   loadError: string;
   saveError: string;
   deleteError: string;
@@ -73,7 +73,6 @@ type Texts = {
 const texts: Record<string, Texts> = {
   fr: {
     title: "Mes projets",
-    total: count => `${count} ${count > 1 ? "projets" : "projet"} au total`,
     newProject: "Nouveau projet",
     nameLabel: "Nom du projet",
     namePlaceholder: "Exemple : Promo de décembre",
@@ -88,14 +87,13 @@ const texts: Record<string, Texts> = {
     empty: "Aucun projet pour l'instant. Touchez « Nouveau projet » pour commencer.",
     updated: "Modifié le",
     statuses: { draft: "Brouillon", saved: "Enregistré", archived: "Archivé" },
-    stats: { projects: "Projets", images: "Images", videos: "Vidéos", texts: "Textes" },
+    stats: { videos: "Vidéos", images: "Images", texts: "Textes", total: "Total" },
     loadError: "Impossible de charger vos projets : ",
     saveError: "Impossible de créer le projet : ",
     deleteError: "Impossible de supprimer le projet : "
   },
   en: {
     title: "My projects",
-    total: count => `${count} ${count === 1 ? "project" : "projects"} in total`,
     newProject: "New project",
     nameLabel: "Project name",
     namePlaceholder: "Example: December promo",
@@ -110,14 +108,13 @@ const texts: Record<string, Texts> = {
     empty: "No projects yet. Tap “New project” to get started.",
     updated: "Updated",
     statuses: { draft: "Draft", saved: "Saved", archived: "Archived" },
-    stats: { projects: "Projects", images: "Images", videos: "Videos", texts: "Texts" },
+    stats: { videos: "Videos", images: "Images", texts: "Texts", total: "Total" },
     loadError: "Could not load your projects: ",
     saveError: "Could not create the project: ",
     deleteError: "Could not delete the project: "
   },
   ln: {
     title: "Misala na ngai",
-    total: count => `Mobimba: ${count}`,
     newProject: "Mosala ya sika",
     nameLabel: "Nkombo ya mosala",
     namePlaceholder: "Ndakisa : Promotion ya Décembre",
@@ -132,7 +129,7 @@ const texts: Record<string, Texts> = {
     empty: "Mosala moko te naino. Banda na « Mosala ya sika ».",
     updated: "Ebongolami",
     statuses: { draft: "Brouillon", saved: "Abombami", archived: "Archivé" },
-    stats: { projects: "Misala", images: "Bililingi", videos: "Bavidéo", texts: "Makomi" },
+    stats: { videos: "Bavidéo", images: "Bililingi", texts: "Makomi", total: "Mobimba" },
     loadError: "Tokoki kolakisa misala na yo te: ",
     saveError: "Tokoki kosala mosala te: ",
     deleteError: "Tokoki kolongola mosala te: "
@@ -152,7 +149,8 @@ export default function ProjectLibrary() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [formOpen, setFormOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [formError, setFormError] = useState("");
   const [name, setName] = useState("");
   const [type, setType] = useState<ProjectType>("image");
   const [busy, setBusy] = useState(false);
@@ -178,25 +176,48 @@ export default function ProjectLibrary() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (!modalOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setModalOpen(false);
+    }
+
+    document.addEventListener("keydown", onKey);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [modalOpen]);
+
+  function openModal() {
+    setFormError("");
+    setModalOpen(true);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleanName = name.trim();
     if (!cleanName) return;
 
     setBusy(true);
-    setError("");
+    setFormError("");
     const result = await createProject(cleanName, type);
     setBusy(false);
 
     const created = result.data;
     if (result.error || !created) {
-      setError(tx.saveError + (result.error ?? ""));
+      setFormError(tx.saveError + (result.error ?? ""));
       return;
     }
 
     setProjects(current => [created, ...current]);
     setName("");
-    setFormOpen(false);
+    setModalOpen(false);
   }
 
   async function remove(project: Project) {
@@ -217,63 +238,34 @@ export default function ProjectLibrary() {
   return (
     <section className="lib">
       <div className="lib-header">
-        <div>
-          <h2>{tx.title}</h2>
-          <p>{tx.total(projects.length)}</p>
-        </div>
+        <h2>{tx.title}</h2>
         <button
           type="button"
           className="button-primary lib-new"
-          onClick={() => setFormOpen(value => !value)}
+          onClick={openModal}
         >
           <Plus size={16} /> {tx.newProject}
         </button>
       </div>
 
       <div className="lib-stats">
-        <div className="lib-stat"><strong>{projects.length}</strong><span>{tx.stats.projects}</span></div>
-        <div className="lib-stat"><strong>{count("image")}</strong><span>{tx.stats.images}</span></div>
-        <div className="lib-stat"><strong>{count("video")}</strong><span>{tx.stats.videos}</span></div>
-        <div className="lib-stat"><strong>{count("copy")}</strong><span>{tx.stats.texts}</span></div>
+        <div className="lib-stat-row">
+          <span>{tx.stats.videos}</span>
+          <strong>{count("video")}</strong>
+        </div>
+        <div className="lib-stat-row">
+          <span>{tx.stats.images}</span>
+          <strong>{count("image")}</strong>
+        </div>
+        <div className="lib-stat-row">
+          <span>{tx.stats.texts}</span>
+          <strong>{count("copy")}</strong>
+        </div>
+        <div className="lib-stat-row lib-stat-total">
+          <span>{tx.stats.total}</span>
+          <strong>{projects.length}</strong>
+        </div>
       </div>
-
-      {formOpen && (
-        <form className="lib-form" onSubmit={submit}>
-          <label>
-            {tx.nameLabel}
-            <input
-              value={name}
-              onChange={event => setName(event.target.value)}
-              placeholder={tx.namePlaceholder}
-              maxLength={120}
-              required
-            />
-          </label>
-          <label>
-            {tx.typeLabel}
-            <select
-              value={type}
-              onChange={event => setType(event.target.value as ProjectType)}
-            >
-              <option value="image">{tx.types.image}</option>
-              <option value="video">{tx.types.video}</option>
-              <option value="copy">{tx.types.copy}</option>
-            </select>
-          </label>
-          <div className="lib-form-actions">
-            <button className="button-primary" disabled={busy}>
-              {busy ? tx.creating : tx.create}
-            </button>
-            <button
-              type="button"
-              className="lib-cancel"
-              onClick={() => setFormOpen(false)}
-            >
-              {tx.cancel}
-            </button>
-          </div>
-        </form>
-      )}
 
       {error && <div className="lib-error" role="alert">{error}</div>}
 
@@ -309,6 +301,75 @@ export default function ProjectLibrary() {
             </li>
           ))}
         </ul>
+      )}
+
+      {modalOpen && (
+        <div
+          className="lib-backdrop"
+          onClick={event => {
+            if (event.target === event.currentTarget) setModalOpen(false);
+          }}
+        >
+          <div
+            className="lib-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={tx.newProject}
+          >
+            <button
+              type="button"
+              className="lib-close"
+              aria-label={tx.cancel}
+              onClick={() => setModalOpen(false)}
+            >
+              <X size={18} />
+            </button>
+
+            <h3>{tx.newProject}</h3>
+
+            <form className="lib-form" onSubmit={submit}>
+              <label>
+                {tx.nameLabel}
+                <input
+                  value={name}
+                  onChange={event => setName(event.target.value)}
+                  placeholder={tx.namePlaceholder}
+                  maxLength={120}
+                  required
+                  autoFocus
+                />
+              </label>
+              <label>
+                {tx.typeLabel}
+                <select
+                  value={type}
+                  onChange={event => setType(event.target.value as ProjectType)}
+                >
+                  <option value="image">{tx.types.image}</option>
+                  <option value="video">{tx.types.video}</option>
+                  <option value="copy">{tx.types.copy}</option>
+                </select>
+              </label>
+
+              {formError && (
+                <div className="lib-error" role="alert">{formError}</div>
+              )}
+
+              <div className="lib-form-actions">
+                <button className="button-primary" disabled={busy}>
+                  {busy ? tx.creating : tx.create}
+                </button>
+                <button
+                  type="button"
+                  className="lib-cancel"
+                  onClick={() => setModalOpen(false)}
+                >
+                  {tx.cancel}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </section>
   );
