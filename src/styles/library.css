@@ -19,12 +19,6 @@
   font-size: 1.25rem;
 }
 
-.lib-header p {
-  margin: 4px 0 0;
-  color: #a5b4fc;
-  font-size: 0.85rem;
-}
-
 .lib-new {
   display: inline-flex;
   align-items: center;
@@ -34,70 +28,37 @@
 }
 
 .lib-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
   margin-top: 18px;
-}
-
-.lib-stat {
-  padding: 12px;
-  border-radius: 14px;
-  background: rgba(139, 92, 246, 0.1);
-  border: 1px solid rgba(167, 139, 250, 0.18);
-  text-align: center;
-}
-
-.lib-stat strong {
-  display: block;
-  font-size: 1.4rem;
-}
-
-.lib-stat span {
-  font-size: 0.72rem;
-  color: #a5b4fc;
-}
-
-.lib-form {
-  display: grid;
-  gap: 12px;
-  margin-top: 18px;
-  padding: 16px;
   border-radius: 16px;
-  background: rgba(8, 11, 22, 0.6);
-  border: 1px solid rgba(167, 139, 250, 0.22);
+  border: 1px solid rgba(167, 139, 250, 0.18);
+  background: rgba(139, 92, 246, 0.07);
+  overflow: hidden;
 }
 
-.lib-form label {
-  display: grid;
-  gap: 6px;
-  font-size: 0.85rem;
+.lib-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(167, 139, 250, 0.12);
+}
+
+.lib-stat-row:last-child {
+  border-bottom: 0;
+}
+
+.lib-stat-row span {
   color: #c4b5fd;
 }
 
-.lib-form input,
-.lib-form select {
-  padding: 11px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(167, 139, 250, 0.3);
-  background: #0d1020;
-  color: #f5f3ff;
-  font: inherit;
+.lib-stat-row strong {
+  font-size: 1.1rem;
 }
 
-.lib-form-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.lib-cancel {
-  padding: 10px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(167, 139, 250, 0.3);
-  background: transparent;
+.lib-stat-total span,
+.lib-stat-total strong {
   color: #f5f3ff;
-  font: inherit;
-  cursor: pointer;
+  font-weight: 700;
 }
 
 .lib-error {
@@ -183,8 +144,107 @@
   cursor: pointer;
 }
 
-@media (max-width: 560px) {
-  .lib-stats {
-    grid-template-columns: repeat(2, 1fr);
+/* Fenêtre devant la page */
+.lib-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(4, 6, 14, 0.78);
+  backdrop-filter: blur(4px);
+  animation: libFade 0.2s ease both;
+}
+
+.lib-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 24px 20px 20px;
+  border-radius: 22px;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  background: #0d1020;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+  animation: libPop 0.25s ease both;
+}
+
+.lib-modal h3 {
+  margin: 0 36px 16px 0;
+  font-size: 1.15rem;
+}
+
+.lib-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  background: transparent;
+  color: #f5f3ff;
+  cursor: pointer;
+}
+
+.lib-form {
+  display: grid;
+  gap: 14px;
+}
+
+.lib-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #c4b5fd;
+}
+
+.lib-form input,
+.lib-form select {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  background: #080b16;
+  color: #f5f3ff;
+  font: inherit;
+}
+
+.lib-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.lib-cancel {
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  background: transparent;
+  color: #f5f3ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+@keyframes libFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes libPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
