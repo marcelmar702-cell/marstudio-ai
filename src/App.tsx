@@ -32,6 +32,7 @@ import {
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { I18nProvider, useI18n } from "@/i18n";
 import LanguageSelector from "@/components/LanguageSelector";
+import ProjectLibrary from "@/components/ProjectLibrary";
 
 function Reveal({
   children,
@@ -477,13 +478,7 @@ function DashboardPage() {
           ))}
         </div>
 
-        <div className="dashboard-empty">
-          <Layers size={25} />
-          <div>
-            <strong>{t.dashboard.emptyTitle}</strong>
-            <p>{t.dashboard.emptyText}</p>
-          </div>
-        </div>
+        <ProjectLibrary />
       </section>
     </main>
   );
