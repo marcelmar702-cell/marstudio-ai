@@ -33,6 +33,11 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { I18nProvider, useI18n } from "@/i18n";
 import LanguageSelector from "@/components/LanguageSelector";
 import ProjectLibrary from "@/components/ProjectLibrary";
+import {
+  StudioImagePage,
+  StudioVideoPage,
+  StudioCopyPage
+} from "@/pages/Studios";
 
 function Reveal({
   children,
@@ -484,35 +489,8 @@ function DashboardPage() {
   );
 }
 
-function StudioPlaceholder({ title }: { title: string }) {
-  const { t } = useI18n();
-
-  return (
-    <main className="dashboard-page">
-      <header className="dashboard-header">
-        <Link to="/dashboard" className="brand">
-          <span className="brand-icon"><Sparkles /></span>
-          <span>Mar<span className="brand-accent">STUDIO</span><small> AI</small></span>
-        </Link>
-        <div className="header-actions">
-          <LanguageSelector />
-          <Link to="/dashboard" className="nav-login">{t.dashboard.back}</Link>
-        </div>
-      </header>
-      <section className="studio-placeholder">
-        <div className="auth-icon"><WandSparkles size={28} /></div>
-        <span className="eyebrow">{t.studio.engine}</span>
-        <h1>{title}</h1>
-        <p>{t.studio.soon}</p>
-        <Link to="/dashboard" className="button-primary button-large">{t.studio.back}</Link>
-      </section>
-    </main>
-  );
-}
-
 function AppRoutes() {
   const { user, loading } = useAuth();
-  const { t } = useI18n();
 
   if (loading) return <LoadingScreen />;
 
@@ -525,13 +503,13 @@ function AppRoutes() {
         <ProtectedRoute><DashboardPage /></ProtectedRoute>
       } />
       <Route path="/studio/image" element={
-        <ProtectedRoute><StudioPlaceholder title={t.features.imageTitle} /></ProtectedRoute>
+        <ProtectedRoute><StudioImagePage /></ProtectedRoute>
       } />
       <Route path="/studio/video" element={
-        <ProtectedRoute><StudioPlaceholder title={t.features.videoTitle} /></ProtectedRoute>
+        <ProtectedRoute><StudioVideoPage /></ProtectedRoute>
       } />
       <Route path="/studio/copy" element={
-        <ProtectedRoute><StudioPlaceholder title={t.features.copyTitle} /></ProtectedRoute>
+        <ProtectedRoute><StudioCopyPage /></ProtectedRoute>
       } />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
